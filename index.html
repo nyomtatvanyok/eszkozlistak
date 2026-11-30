@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Bolti dokumentumtár</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%237a3a0e%22/%3E%3Cpath d=%22M6 7h5l2 2h5v8H6z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<script>(function(){var V="1796048806517";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){var V="1796049226137";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <!-- modern, kéttónusú ikonok (2026.11.26., felhasználó: „az ikonok, piktogramok legyenek modernebbek”) – lásd lent: ikonCsere -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css">
@@ -740,6 +740,7 @@
   .kivragad { position: fixed; z-index: 1; box-sizing: border-box; background: #f1ece4; padding: 7px 12px; text-align: left;
     border-top: 2px solid var(--keret); border-bottom: 1px solid var(--keret); box-shadow: 0 5px 8px -6px rgba(74, 40, 16, .35); pointer-events: none; }
   .kivragad[hidden] { display: none; }
+  .kivragad.tolt { box-shadow: none; }
   .kivragad .kcim { font-family: Montserrat, Carlito, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--kakao); }
   .kivragad .kcim i { font-size: 16px; vertical-align: -2px; margin-right: 6px; color: var(--sugo); }
   .kivragad .kdb { margin-left: 10px; color: var(--sugo); font-size: 13.5px; font-weight: 700; }
@@ -1366,7 +1367,10 @@
       if (fr.top >= vonal) break; // még a vonal alatt – a saját helyén látszik
       let u = f.nextElementSibling, utolso = null;
       while (u && u.classList.contains('kivsor')) { utolso = u; u = u.nextElementSibling; }
-      const alja = utolso ? utolso.getBoundingClientRect().bottom : fr.bottom;
+      // (2026.11.30., felhasználó: „ne feküdjön rá az alsó cellára, maximum a szegély tetejéig mehet le”): a blokk alja az utolsó sor
+      // alsó szegélyének teteje (a bolt vastag elválasztó vonala nem takarható)
+      const us = utolso || f, uc = us.cells[us.cells.length - 1];
+      const alja = us.getBoundingClientRect().bottom - (uc ? parseFloat(getComputedStyle(uc).borderBottomWidth) || 0 : 0);
       if (alja > vonal) { akt = { f: f, alja: alja }; break; }
     }
     if (!akt) { if (r) r.hidden = true; document.documentElement.style.removeProperty('--kivH'); return; }
@@ -1375,8 +1379,9 @@
     if (r.dataset.forras !== td.innerHTML) { r.innerHTML = td.innerHTML; r.dataset.forras = td.innerHTML; }
     r.hidden = false;
     r.style.left = tr.left + 'px'; r.style.width = tr.width + 'px';
-    const h = r.offsetHeight;
-    r.style.top = Math.min(vonal, akt.alja - h) + 'px';
+    const h = r.offsetHeight, top = Math.min(vonal, akt.alja - h);
+    r.style.top = top + 'px';
+    r.classList.toggle('tolt', top < vonal); // feltolás közben árnyék nélkül (az árnyék se lógjon át a következő sorra)
     document.documentElement.style.setProperty('--kivH', h + 'px'); // a kivont kategóriák felirata alá ragad
   }
 
