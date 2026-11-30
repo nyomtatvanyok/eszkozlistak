@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Bolti dokumentumtár</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%237a3a0e%22/%3E%3Cpath d=%22M6 7h5l2 2h5v8H6z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<script>(function(){var V="1796047645030";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){var V="1796047935519";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <!-- modern, kéttónusú ikonok (2026.11.26., felhasználó: „az ikonok, piktogramok legyenek modernebbek”) – lásd lent: ikonCsere -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css">
@@ -729,6 +729,14 @@
   .tabla tr.kivfej .kdb { margin-left: 10px; color: var(--sugo); font-size: 13.5px; font-weight: 700; }
   .tabla td.c-kat.kcell, .tabla tr.g:hover td.c-kat.kcell { vertical-align: top; text-align: center; background: #fdf9f1; padding-top: 8px; }
   .tabla td.kism { display: none; }
+  /* a kategória felirata görgetéskor a csoportja aljáig lejjebb jön (mint a bolt és a cég – ugyanaz a ragadási magasság) */
+  .tabla td.c-kat .ragad { position: sticky; top: calc(var(--topM, 0px) + var(--fejM, 0px) + var(--thH, 36px)); display: block; padding: 0; }
+  .tabla td.c-kat.kcell { padding-top: 6px; padding-bottom: 6px; }
+  .tabla td.c-kat .kivjel { display: block; margin: 0 auto 3px; font-family: Montserrat, Carlito, sans-serif; font-weight: 800; font-size: 10.5px; letter-spacing: .4px;
+    text-transform: uppercase; color: var(--sugo); white-space: normal; line-height: 1.25; }
+  .tabla td.c-kat .kivjel i { font-size: 13px; vertical-align: -2px; margin-right: 4px; }
+  .tabla td.c-kat.kivkat, .tabla tr.g:hover td.c-kat.kivkat { background: #f6f1ea; }
+  @media (max-width: 760px) { .tabla td.c-kat .ragad { position: static; } }
   @media (max-width: 760px) { .tabla tr.kivfej td { display: block; border-radius: 8px; margin: 8px 0 4px; } .tabla td.kism { display: block; } }
 </style>
 </head>
@@ -1296,8 +1304,13 @@
         '<span class="kdb">' + kivDb + ' db</span></td></tr>' : '';
       const kn = katN[i];
       const katIkon = '<i class="ti ti-' + esc(s.ikon) + ' k" style="color:' + ikSzin(s.ikon)[0] + '" aria-hidden="true"></i>' + esc(s.kat);
+      // (2026.11.30., felhasználó: „Ha lefelé görgetem a táblázatot a kategória neve is jöjjön magával, mint a bolt/cégnév … ez a kijelölés is
+      // jöjjön lefelé: Eladott, selejtezett, átadott eszközök”): a kategória felirata ragad (mint a bolt és a cég); a kivont eszközök
+      // kategóriacellájában a felirat fölött ott a jelölés is – a teljes szélességű fejsor nem tud görgetéskor lejjebb jönni
+      const kivJel = s.kivont && !s.zart ? '<span class="kivjel"><i class="ti ti-archive" aria-hidden="true"></i>Eladott, selejtezett, átadott</span>' : '';
       // mobilon (soronként kártya) az egyesített csoport többi sora is kiírja a kategóriát (td.kism – asztali nézetben rejtett)
-      const katCella = kn ? '<td class="c-kat' + (kn > 1 ? ' kcell' : '') + '"' + (kn > 1 ? ' rowspan="' + kn + '"' : '') + '>' + katIkon + '</td>' : '<td class="c-kat kism">' + katIkon + '</td>';
+      const katCella = kn ? '<td class="c-kat' + (kn > 1 ? ' kcell' : '') + (kivJel ? ' kivkat' : '') + '"' + (kn > 1 ? ' rowspan="' + kn + '"' : '') + '><span class="ragad">' + kivJel + katIkon + '</span></td>'
+        : '<td class="c-kat kism">' + katIkon + '</td>';
       // a bolt / cég cellája a kivont blokk fejsora előtti sorban kezdődik; ha a fejsor az első sor lenne (nem fordul elő), elé kerül
       return zartFej + (n ? '' : kivSor) + '<tr class="g' + (s.zart ? ' zart' : '') + (s.kivont && !s.zart ? ' kivsor' : '') + (n ? ' gf' : '') + (utolso[i] ? ' gl' : '') + (poz[i] % 2 ? ' cs' : '') + '">' + fej +
       katCella +
