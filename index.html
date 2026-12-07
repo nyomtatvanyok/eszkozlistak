@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Bolti dokumentumtár</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%237a3a0e%22/%3E%3Cpath d=%22M6 7h5l2 2h5v8H6z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<script>(function(){var V="1796565865410";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){var V="1796635858072";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <!-- modern, kéttónusú ikonok (2026.11.26., felhasználó: „az ikonok, piktogramok legyenek modernebbek”) – lásd lent: ikonCsere -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css">
@@ -756,6 +756,33 @@
   .kivragad .kdb { margin-left: 10px; color: var(--sugo); font-size: 13.5px; font-weight: 700; }
   .tabla td.c-kat.kivkat .ragad { top: calc(var(--topM, 0px) + var(--fejM, 0px) + var(--thH, 36px) + var(--kivH, 0px)); }
   @media (max-width: 760px) { .tabla tr.kivfej td { display: block; border-radius: 8px; margin: 8px 0 4px; } .tabla td.kism { display: block; } }
+  /* LIPOTI-LISTA-CSS (2026.12.07.) – saját lenyíló lista a böngésző kék listája helyett */
+  select:not([multiple]):not([size]) { -webkit-appearance: none; appearance: none; padding-right: 30px !important; cursor: pointer;
+    background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 13px 13px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%238a4513' d='m216.49 104.49-80 80a12 12 0 0 1-17 0l-80-80a12 12 0 0 1 17-17L128 159l71.51-71.52a12 12 0 0 1 17 17Z'/%3E%3C/svg%3E") !important; }
+  select:disabled { cursor: default; opacity: .7; }
+  select.llista-nyitva { border-color: #8a4513 !important; box-shadow: 0 0 0 3px rgba(138,69,19,.15) !important; }
+  .llista { position: fixed; z-index: 100001; background: #fff; border: 2px solid #7a3a0e; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 14px 34px rgba(74,40,16,.22); font-family: Carlito, Calibri, "Segoe UI", Arial, sans-serif; color: #4a2810; text-align: left; }
+  .llista-kereso { flex: none; padding: 8px; background: #f6ead2; border-bottom: 1px solid #e7d3b0; position: relative; }
+  .llista-kereso svg { position: absolute; left: 19px; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; fill: #8a6a4e; pointer-events: none; }
+  .llista-kereso input { box-sizing: border-box; width: 100%; height: 36px; border: 1px solid #e7d3b0; border-radius: 10px; background: #fff; color: #4a2810;
+    font: inherit; font-size: 15px; padding: 0 10px 0 32px; outline: none; }
+  .llista-kereso input:focus { border-color: #8a4513; box-shadow: 0 0 0 3px rgba(138,69,19,.15); }
+  .llista-lista { overflow-y: auto; padding: 6px; overscroll-behavior: contain; }
+  .llista-elem { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; font-size: 15px; line-height: 1.25; cursor: pointer; }
+  .llista-elem.aktiv { background: #f6ead2; }
+  .llista-elem.valasztott { background: #8a4513; color: #fff; font-weight: 700; }
+  .llista-elem.valasztott.aktiv { background: #6f370f; }
+  .llista-elem.ures { color: #8a6a4e; }
+  .llista-elem.valasztott.ures { color: #fff; }
+  .llista-elem.tiltott { color: #c9b79c; cursor: default; background: transparent; }
+  .llista-elem span { flex: 1; min-width: 0; }
+  .llista-elem svg { flex: none; width: 14px; height: 14px; fill: currentColor; }
+  .llista-csop { padding: 8px 10px 4px; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #8a6a4e; }
+  .llista-csop:not(:first-child) { margin-top: 4px; border-top: 1px solid #efe2c8; padding-top: 10px; }
+  .llista-nincs { padding: 12px 10px; color: #8a6a4e; font-size: 15px; }
+  /* /LIPOTI-LISTA-CSS */
 </style>
 </head>
 <body class="szeles">
@@ -1981,6 +2008,149 @@
     fejMeret();
     belepveIndul();
   }
+</script>
+<script>
+/* LIPOTI-LISTA-JS (2026.12.07.) – saját lenyíló lista minden <select> mezőhöz; a natív select marad a mező, választáskor input + change */
+(function () {
+  const KERES = '<svg viewBox="0 0 256 256"><path d="M232.49 215.51 185 168a92.12 92.12 0 1 0-17 17l47.53 47.54a12 12 0 0 0 17-17ZM44 112a68 68 0 1 1 68 68 68.08 68.08 0 0 1-68-68Z"/></svg>';
+  const PIPA = '<svg viewBox="0 0 256 256"><path d="m232.49 80.49-128 128a12 12 0 0 1-17 0l-56-56a12 12 0 1 1 17-17L96 183 215.51 63.51a12 12 0 0 1 17 17Z"/></svg>';
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const egyszeru = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let doboz = null, mezo = null, elemek = [], aktiv = -1, kereso = null, lista = null;
+
+  const ervenyes = (s) => s && s.tagName === 'SELECT' && !s.multiple && !(s.size > 1) && !s.disabled && !s.hidden;
+  function bezar(fokusz) {
+    if (!doboz) return;
+    doboz.remove(); doboz = null;
+    if (mezo) { mezo.classList.remove('llista-nyitva'); if (fokusz) try { mezo.focus({ preventScroll: true }); } catch (e) { mezo.focus(); } }
+    mezo = null; elemek = []; aktiv = -1;
+  }
+  function valaszt(i) {
+    const el = elemek[i];
+    if (!el || el.opt.disabled) return;
+    const s = mezo, regi = s.value;
+    s.selectedIndex = el.idx;
+    bezar(true);
+    if (s.value !== regi || el.idx !== -1) {
+      if (s.value !== regi) { s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+  }
+  function aktival(i, gorget) {
+    const lat = elemek.filter((e) => e.div && !e.rejtett && !e.opt.disabled);
+    if (!lat.length) { aktiv = -1; return; }
+    if (aktiv >= 0 && elemek[aktiv].div) elemek[aktiv].div.classList.remove('aktiv');
+    aktiv = i;
+    if (aktiv >= 0 && elemek[aktiv].div) { elemek[aktiv].div.classList.add('aktiv'); if (gorget) elemek[aktiv].div.scrollIntoView({ block: 'nearest' }); }
+  }
+  function lep(irany) {
+    const lat = elemek.map((e, i) => i).filter((i) => !elemek[i].rejtett && !elemek[i].opt.disabled);
+    if (!lat.length) return;
+    let p = lat.indexOf(aktiv);
+    p = p < 0 ? (irany > 0 ? 0 : lat.length - 1) : Math.max(0, Math.min(lat.length - 1, p + irany));
+    aktival(lat[p], true);
+  }
+  function szur() {
+    const q = egyszeru(kereso ? kereso.value.trim() : '');
+    let elso = -1;
+    elemek.forEach((e, i) => {
+      e.rejtett = !!q && egyszeru(e.opt.textContent).indexOf(q) < 0;
+      e.div.hidden = e.rejtett;
+      if (!e.rejtett && !e.opt.disabled && elso < 0) elso = i;
+    });
+    lista.querySelectorAll('.llista-csop').forEach((c) => {
+      let n = c.nextElementSibling, van = false;
+      while (n && !n.classList.contains('llista-csop')) { if (n.classList.contains('llista-elem') && !n.hidden) van = true; n = n.nextElementSibling; }
+      c.hidden = !van;
+    });
+    let nincs = lista.querySelector('.llista-nincs');
+    if (elso < 0 && q) { if (!nincs) { nincs = document.createElement('div'); nincs.className = 'llista-nincs'; nincs.textContent = 'Nincs találat'; lista.appendChild(nincs); } }
+    else if (nincs) nincs.remove();
+    const v = elemek.findIndex((e) => e.idx === mezo.selectedIndex && !e.rejtett);
+    aktival(q ? elso : (v >= 0 ? v : elso), true);
+  }
+  function helyez() {
+    if (!doboz || !mezo) return;
+    const r = mezo.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, M = 8;
+    if (r.bottom < 0 || r.top > H) { bezar(false); return; }
+    const szel = Math.min(Math.max(r.width, 240), W - 2 * M);
+    let bal = Math.min(Math.max(M, r.left), W - szel - M);
+    const lent = H - r.bottom - M - 4, fent = r.top - M - 4, kell = Math.min(doboz.scrollHeight, 380);
+    const le = lent >= Math.min(kell, 220) || lent >= fent, max = Math.max(120, Math.min(380, le ? lent : fent));
+    doboz.style.width = szel + 'px'; doboz.style.left = bal + 'px'; doboz.style.maxHeight = max + 'px';
+    if (le) { doboz.style.top = (r.bottom + 4) + 'px'; doboz.style.bottom = ''; }
+    else { doboz.style.top = ''; doboz.style.bottom = (H - r.top + 4) + 'px'; }
+  }
+  function nyit(s) {
+    if (doboz && mezo === s) { bezar(true); return; }
+    bezar(false);
+    if (!ervenyes(s)) return;
+    mezo = s; elemek = [];
+    doboz = document.createElement('div'); doboz.className = 'llista'; doboz.setAttribute('role', 'listbox');
+    const opts = Array.from(s.options), sokat = opts.length > 6;
+    let h = sokat ? '<div class="llista-kereso">' + KERES + '<input type="text" placeholder="Keresés…" autocomplete="off" spellcheck="false"></div>' : '';
+    h += '<div class="llista-lista">';
+    let csop = null;
+    opts.forEach((o, idx) => {
+      if (o.hidden) return;
+      const g = o.parentNode && o.parentNode.tagName === 'OPTGROUP' ? o.parentNode : null;
+      if (g !== csop) { csop = g; if (g) h += '<div class="llista-csop">' + esc(g.label) + '</div>'; }
+      const val = idx === s.selectedIndex;
+      h += '<div class="llista-elem' + (val ? ' valasztott' : '') + (o.value === '' ? ' ures' : '') + (o.disabled || (g && g.disabled) ? ' tiltott' : '') +
+        '" role="option" data-i="' + elemek.length + '"><span>' + esc(o.textContent) + '</span>' + (val ? PIPA : '') + '</div>';
+      elemek.push({ opt: o, idx: idx, rejtett: false });
+    });
+    h += '</div>';
+    doboz.innerHTML = h;
+    lista = doboz.querySelector('.llista-lista'); kereso = doboz.querySelector('.llista-kereso input');
+    doboz.querySelectorAll('.llista-elem').forEach((d) => { const e = elemek[+d.dataset.i]; e.div = d; if (e.opt.parentNode.disabled) e.opt = { disabled: true, textContent: e.opt.textContent }; });
+    doboz.addEventListener('mousedown', (e) => { if (!e.target.closest('input')) e.preventDefault(); });
+    doboz.addEventListener('click', (e) => { const d = e.target.closest('.llista-elem'); if (d) valaszt(+d.dataset.i); });
+    doboz.addEventListener('mousemove', (e) => { const d = e.target.closest('.llista-elem'); if (d && +d.dataset.i !== aktiv && !elemek[+d.dataset.i].opt.disabled) aktival(+d.dataset.i, false); });
+    if (kereso) kereso.addEventListener('input', szur);
+    document.body.appendChild(doboz);
+    s.classList.add('llista-nyitva');
+    helyez();
+    const v = elemek.findIndex((e) => e.idx === s.selectedIndex);
+    aktival(v >= 0 ? v : -1, false);
+    if (v >= 0) { const d = elemek[v].div; lista.scrollTop = Math.max(0, d.offsetTop - lista.clientHeight / 2 + d.offsetHeight / 2); }
+    if (kereso) setTimeout(() => { if (kereso) kereso.focus({ preventScroll: true }); }, 0);
+  }
+  // a natív lista megnyitásának megakadályozása (egér, érintés, billentyű)
+  document.addEventListener('mousedown', (e) => {
+    const s = e.target && e.target.closest ? e.target.closest('select') : null;
+    if (s && ervenyes(s) && e.button === 0) { e.preventDefault(); try { s.focus({ preventScroll: true }); } catch (x) { s.focus(); } nyit(s); return; }
+    if (doboz && !doboz.contains(e.target)) bezar(false);
+  }, true);
+  document.addEventListener('click', (e) => {
+    const s = e.target && e.target.closest ? e.target.closest('select') : null;
+    if (s && ervenyes(s) && e.detail === 0 && !doboz) { e.preventDefault(); nyit(s); } // pl. label-re kattintás, érintés
+  }, true);
+  // érintőképernyő: a natív választó helyett is a saját lista nyílik
+  document.addEventListener('touchend', (e) => {
+    const s = e.target && e.target.closest ? e.target.closest('select') : null;
+    if (s && ervenyes(s)) { e.preventDefault(); nyit(s); }
+  }, { capture: true, passive: false });
+  document.addEventListener('keydown', (e) => {
+    if (doboz) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); bezar(true); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); lep(e.key === 'ArrowDown' ? 1 : -1); return; }
+      if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); lep(e.key === 'PageDown' ? 8 : -8); return; }
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (aktiv >= 0) valaszt(aktiv); else bezar(true); return; }
+      if (e.key === 'Tab') { bezar(false); return; }
+      if (!kereso && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { // kereső nélkül: kezdőbetűre ugrás
+        const b = egyszeru(e.key), kezd = aktiv + 1;
+        for (let k = 0; k < elemek.length; k++) { const i = (kezd + k) % elemek.length; if (!elemek[i].opt.disabled && egyszeru(elemek[i].opt.textContent).charAt(0) === b) { aktival(i, true); break; } }
+        e.preventDefault(); return;
+      }
+      return;
+    }
+    const s = e.target;
+    if (ervenyes(s) && (e.key === 'Enter' || e.key === ' ' || e.key === 'F4' || (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')))) { e.preventDefault(); e.stopPropagation(); nyit(s); }
+  }, true);
+  document.addEventListener('scroll', (e) => { if (doboz && !doboz.contains(e.target)) helyez(); }, true);
+  window.addEventListener('resize', () => helyez());
+})();
+/* /LIPOTI-LISTA-JS */
 </script>
 </body>
 </html>
