@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Bolti dokumentumtár</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%237a3a0e%22/%3E%3Cpath d=%22M6 7h5l2 2h5v8H6z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<script>(function(){var V="1797253679861";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){var V="1797289726655";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <!-- modern, kéttónusú ikonok (2026.11.26., felhasználó: „az ikonok, piktogramok legyenek modernebbek”) – lásd lent: ikonCsere -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css">
@@ -800,8 +800,18 @@
   .llista-elem.tiltott { color: #c9b79c; cursor: default; background: transparent; }
   .llista-elem span { flex: 1; min-width: 0; }
   .llista-elem svg { flex: none; width: 14px; height: 14px; fill: currentColor; }
-  .llista-csop { padding: 8px 10px 4px; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #8a6a4e; }
-  .llista-csop:not(:first-child) { margin-top: 4px; border-top: 1px solid #efe2c8; padding-top: 10px; }
+  .llista-csop { padding: 6px 10px; margin: 2px 0 3px; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #7a3a0e;
+    background: #f6ead2; border-radius: 8px; }
+  .llista-csop:not(:first-child) { margin-top: 8px; }
+  /* elkülönítés (2026.12.15.): sávozott sorok, vékony vonal az elemek között, vastagabb a csoportok határán */
+  .llista-elem.paros { background: #fbf5ea; }
+  .llista-elem + .llista-elem { box-shadow: 0 -1px 0 #efe2c8; }
+  .llista-elem.aktiv, .llista-elem.paros.aktiv { background: #f6ead2; }
+  .llista-elem.valasztott, .llista-elem.paros.valasztott { background: #8a4513; }
+  .llista-elem.valasztott.aktiv { background: #6f370f; }
+  .llista-elem.valasztott + .llista-elem, .llista-elem + .llista-elem.valasztott { box-shadow: none; }
+  .llista-elem.tiltott.paros { background: transparent; }
+  .llista-hatar { height: 0; border-top: 2px solid #e7d3b0; margin: 6px 4px; }
   .llista-nincs { padding: 12px 10px; color: #8a6a4e; font-size: 15px; }
   /* /LIPOTI-LISTA-CSS */
 </style>
@@ -2040,6 +2050,8 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const egyszeru = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   let doboz = null, mezo = null, elemek = [], aktiv = -1, kereso = null, lista = null;
+  // automatikus csoportcímek a „Település, bolt” nevekhez (a rövidítések kiírva)
+  const VAROS = { 'Bp': 'Budapest', 'Szhely': 'Szombathely', 'Móvár': 'Mosonmagyaróvár' };
 
   const ervenyes = (s) => s && s.tagName === 'SELECT' && !s.multiple && !(s.size > 1) && !s.disabled && !s.hidden;
   function bezar(fokusz) {
@@ -2080,6 +2092,7 @@
       e.div.hidden = e.rejtett;
       if (!e.rejtett && !e.opt.disabled && elso < 0) elso = i;
     });
+    lista.querySelectorAll('.llista-hatar').forEach((d) => { d.hidden = !!q; });
     lista.querySelectorAll('.llista-csop').forEach((c) => {
       let n = c.nextElementSibling, van = false;
       while (n && !n.classList.contains('llista-csop')) { if (n.classList.contains('llista-elem') && !n.hidden) van = true; n = n.nextElementSibling; }
@@ -2112,13 +2125,28 @@
     const opts = Array.from(s.options), sokat = opts.length > 6;
     let h = sokat ? '<div class="llista-kereso">' + KERES + '<input type="text" placeholder="Keresés…" autocomplete="off" spellcheck="false"></div>' : '';
     h += '<div class="llista-lista">';
-    let csop = null;
+    let csop = null, auto = null, autoKulcs = null, paros = 0;
+    // optgroup nélküli hosszú lista „Település, bolt” nevekkel: településenkénti csoport (legalább 2 elemű csoportból legalább kettő kell)
+    if (sokat && !s.querySelector('optgroup')) {
+      const kulcs = (o) => { if (o.value === '') return null; const t = o.textContent.trim(), i = t.indexOf(','); return i > 0 ? t.slice(0, i).trim() : t; };
+      const db = {};
+      opts.forEach((o) => { const k = kulcs(o); if (k !== null) db[k] = (db[k] || 0) + 1; });
+      if (Object.keys(db).filter((k) => db[k] > 1).length >= 2) auto = { kulcs: kulcs, db: db };
+    }
     opts.forEach((o, idx) => {
       if (o.hidden) return;
       const g = o.parentNode && o.parentNode.tagName === 'OPTGROUP' ? o.parentNode : null;
-      if (g !== csop) { csop = g; if (g) h += '<div class="llista-csop">' + esc(g.label) + '</div>'; }
+      if (g !== csop) { if (!g && csop) h += '<div class="llista-hatar"></div>'; csop = g; paros = 0; if (g) h += '<div class="llista-csop">' + esc(g.label) + '</div>'; }
+      if (auto) {
+        const k = auto.kulcs(o);
+        if (k !== null && k !== autoKulcs) {
+          if (auto.db[k] > 1) h += '<div class="llista-csop">' + esc(VAROS[k] || k) + '</div>';
+          else if (autoKulcs !== null && auto.db[autoKulcs] > 1) h += '<div class="llista-hatar"></div>';
+          autoKulcs = k; paros = 0;
+        }
+      }
       const val = idx === s.selectedIndex;
-      h += '<div class="llista-elem' + (val ? ' valasztott' : '') + (o.value === '' ? ' ures' : '') + (o.disabled || (g && g.disabled) ? ' tiltott' : '') +
+      h += '<div class="llista-elem' + (paros++ % 2 ? ' paros' : '') + (val ? ' valasztott' : '') + (o.value === '' ? ' ures' : '') + (o.disabled || (g && g.disabled) ? ' tiltott' : '') +
         '" role="option" data-i="' + elemek.length + '"><span>' + esc(o.textContent) + '</span>' + (val ? PIPA : '') + '</div>';
       elemek.push({ opt: o, idx: idx, rejtett: false });
     });
