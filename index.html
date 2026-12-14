@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Bolti dokumentumtár</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%237a3a0e%22/%3E%3Cpath d=%22M6 7h5l2 2h5v8H6z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<script>(function(){var V="1796635858072";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){var V="1797253679861";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <!-- modern, kéttónusú ikonok (2026.11.26., felhasználó: „az ikonok, piktogramok legyenek modernebbek”) – lásd lent: ikonCsere -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css">
@@ -384,6 +384,27 @@
   .tolto-tolt { background: linear-gradient(90deg, #a65a1c, var(--barna)); }
   .tolto-lepesek li { font-size: 16.5px; }
   .tolto-labl { font-size: 15px; color: var(--sugo); }
+  /* a töltő kitölti a teljes tartalomterületet (2026.12.14., felhasználó: „A töltő a dokumentumtárban is töltse ki az egészet”);
+     a magasságot a tolto() állítja (--tolto-mag: az ablak alja és a töltő teteje közti hely) */
+  .tolto { max-width: none; width: 100%; margin: 0 0 16px; box-sizing: border-box; min-height: var(--tolto-mag, 70vh);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(16px, 3.2vh, 32px);
+    padding: clamp(20px, 4vh, 44px) clamp(18px, 5vw, 64px); }
+  .tolto > * { width: 100%; max-width: 820px; }
+  .tolto-fej { justify-content: center; gap: clamp(18px, 3vw, 40px); }
+  .tolto-gyuru { width: clamp(120px, 22vh, 200px); height: clamp(120px, 22vh, 200px); }
+  .tolto-gyuru .tolto-pct { font-size: clamp(26px, 4.6vh, 44px); letter-spacing: -.5px; }
+  .tolto-cim { font-size: clamp(28px, 5vh, 48px); line-height: 1.1; }
+  .tolto-al { font-size: clamp(17px, 2.7vh, 24px); margin-top: 6px; }
+  .tolto-sav { height: clamp(12px, 1.8vh, 18px); margin: 0; }
+  .tolto-lepesek { gap: clamp(8px, 1.4vh, 14px); }
+  .tolto-lepesek li { font-size: clamp(16px, 2.4vh, 21px); background: #fff; border: 1px solid var(--morzsa); border-radius: 12px; padding: clamp(9px, 1.5vh, 14px) 18px; }
+  .tolto-lepesek li.fut { border-color: var(--barna); }
+  .tolto-lepesek .jel { width: 28px; height: 28px; font-size: 16px; }
+  .tolto-lepesek li .ido { font-size: .8em; }
+  .tolto-labl { font-size: clamp(14px, 2vh, 17px); margin-top: 0; justify-content: center; }
+  @media (max-width: 560px) { .tolto { padding: 18px 14px; gap: 16px; } .tolto-fej { flex-direction: column; gap: 12px; text-align: center; }
+    .tolto-gyuru { width: 120px; height: 120px; } .tolto-gyuru .tolto-pct { font-size: 28px; } .tolto-cim { font-size: 30px; } .tolto-al { font-size: 16px; }
+    .tolto-lepesek li { font-size: 15.5px; padding: 8px 12px; } .tolto-lepesek .jel { width: 24px; height: 24px; } .tolto-labl { font-size: 13px; text-align: center; } }
   @media (max-width: 760px) {
     .tabla tr.cs td { background: none; } .tabla tr.cs { background: var(--csik); }
     select, input[type=search] { font-size: 17px; }
@@ -916,13 +937,15 @@
       '<ol class="tolto-lepesek">' + lepesek.map((l) => '<li><span class="jel"></span><span>' + esc(l) + '</span><span class="ido"></span></li>').join('') + '</ol>' +
       '<div class="tolto-labl"><i class="ti ti-shield-check" aria-hidden="true"></i>Élő adatok a felülvizsgálati nyilvántartásból – ez néhány másodpercig tarthat.</div></div>';
     const el = $('lista').querySelector('.tolto'), li = [...el.querySelectorAll('.tolto-lepesek li')];
+    const magassag = () => { if (el.isConnected) el.style.setProperty('--tolto-mag', Math.max(380, Math.round(innerHeight - el.getBoundingClientRect().top - 16)) + 'px'); };
+    magassag(); addEventListener('resize', magassag);
     const pctEl = el.querySelector('.tolto-pct'), tolt = el.querySelector('.tolto-tolt'), sav = el.querySelector('.tolto-sav');
     let i = -1, t0 = Date.now(), p = 0;
     const gyuru = el.querySelector('.tolto-gyuru .e');
     const kiir = () => { const v = Math.floor(p); pctEl.textContent = v + '%'; tolt.style.width = p + '%'; sav.setAttribute('aria-valuenow', v);
       gyuru.setAttribute('stroke-dashoffset', (169.65 * (1 - p / 100)).toFixed(2)); };
     const ora = setInterval(() => {
-      if (!el.isConnected) { clearInterval(ora); return; }
+      if (!el.isConnected) { clearInterval(ora); removeEventListener('resize', magassag); return; }
       if (i >= 0 && i < lepesek.length) {
         const lo = TOLTO_HATAR[i], hi = TOLTO_HATAR[i + 1], f = 1 - Math.exp(-(Date.now() - t0) / TOLTO_TAU[i]);
         p = Math.max(p, lo + (hi - lo) * 0.96 * f);
