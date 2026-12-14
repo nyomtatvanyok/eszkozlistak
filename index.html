@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Bolti dokumentumtár</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%237a3a0e%22/%3E%3Cpath d=%22M6 7h5l2 2h5v8H6z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<script>(function(){var V="1797289726655";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){var V="1797290881472";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <!-- modern, kéttónusú ikonok (2026.11.26., felhasználó: „az ikonok, piktogramok legyenek modernebbek”) – lásd lent: ikonCsere -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css">
@@ -2125,26 +2125,39 @@
     const opts = Array.from(s.options), sokat = opts.length > 6;
     let h = sokat ? '<div class="llista-kereso">' + KERES + '<input type="text" placeholder="Keresés…" autocomplete="off" spellcheck="false"></div>' : '';
     h += '<div class="llista-lista">';
-    let csop = null, auto = null, autoKulcs = null, paros = 0;
-    // optgroup nélküli hosszú lista „Település, bolt” nevekkel: településenkénti csoport (legalább 2 elemű csoportból legalább kettő kell)
-    if (sokat && !s.querySelector('optgroup')) {
-      const kulcs = (o) => { if (o.value === '') return null; const t = o.textContent.trim(), i = t.indexOf(','); return i > 0 ? t.slice(0, i).trim() : t; };
+    // megjelenítési sorrend: { csop } csoportcím, { o, idx } elem. A csoporton kívüli („szabad”) elemek hosszú „Település, bolt” listában
+    // csoportosítva: a több boltos települések településenként (ABC), az egy boltos települések az „Egyéb települések” alatt; az optgroupok utánuk.
+    const sorrend = [], csoportja = (o) => (o.parentNode && o.parentNode.tagName === 'OPTGROUP' ? o.parentNode : null);
+    const kulcs = (o) => { if (o.value === '') return null; const t = o.textContent.trim(), i = t.indexOf(','); return i > 0 ? t.slice(0, i).trim() : t; };
+    const szabad = opts.map((o, idx) => ({ o: o, idx: idx })).filter((x) => !x.o.hidden && !csoportja(x.o));
+    let auto = false;
+    if (sokat) {
       const db = {};
-      opts.forEach((o) => { const k = kulcs(o); if (k !== null) db[k] = (db[k] || 0) + 1; });
-      if (Object.keys(db).filter((k) => db[k] > 1).length >= 2) auto = { kulcs: kulcs, db: db };
+      szabad.forEach((x) => { const k = kulcs(x.o); if (k !== null) db[k] = (db[k] || 0) + 1; });
+      const tobb = Object.keys(db).filter((k) => db[k] > 1);
+      if (tobb.length >= 2) {
+        auto = true;
+        szabad.filter((x) => kulcs(x.o) === null).forEach((x) => sorrend.push(x));
+        tobb.sort((a, b) => (VAROS[a] || a).localeCompare(VAROS[b] || b, 'hu')).forEach((k) => {
+          sorrend.push({ csop: VAROS[k] || k });
+          szabad.filter((x) => kulcs(x.o) === k).forEach((x) => sorrend.push(x));
+        });
+        const egyeb = szabad.filter((x) => { const k = kulcs(x.o); return k !== null && db[k] === 1; });
+        if (egyeb.length) { sorrend.push({ csop: 'Egyéb települések' }); egyeb.forEach((x) => sorrend.push(x)); }
+      }
     }
+    let csop = null, paros = 0;
     opts.forEach((o, idx) => {
       if (o.hidden) return;
-      const g = o.parentNode && o.parentNode.tagName === 'OPTGROUP' ? o.parentNode : null;
-      if (g !== csop) { if (!g && csop) h += '<div class="llista-hatar"></div>'; csop = g; paros = 0; if (g) h += '<div class="llista-csop">' + esc(g.label) + '</div>'; }
-      if (auto) {
-        const k = auto.kulcs(o);
-        if (k !== null && k !== autoKulcs) {
-          if (auto.db[k] > 1) h += '<div class="llista-csop">' + esc(VAROS[k] || k) + '</div>';
-          else if (autoKulcs !== null && auto.db[autoKulcs] > 1) h += '<div class="llista-hatar"></div>';
-          autoKulcs = k; paros = 0;
-        }
-      }
+      const g = csoportja(o);
+      if (auto && !g) return; // a szabad elemek már a sorrendben vannak
+      if (g !== csop) { if (!g && csop) sorrend.push({ hatar: true }); csop = g; if (g) sorrend.push({ csop: g.label }); }
+      sorrend.push({ o: o, idx: idx });
+    });
+    sorrend.forEach((x) => {
+      if (x.hatar) { h += '<div class="llista-hatar"></div>'; paros = 0; return; }
+      if (x.csop !== undefined) { h += '<div class="llista-csop">' + esc(x.csop) + '</div>'; paros = 0; return; }
+      const o = x.o, idx = x.idx, g = csoportja(o);
       const val = idx === s.selectedIndex;
       h += '<div class="llista-elem' + (paros++ % 2 ? ' paros' : '') + (val ? ' valasztott' : '') + (o.value === '' ? ' ures' : '') + (o.disabled || (g && g.disabled) ? ' tiltott' : '') +
         '" role="option" data-i="' + elemek.length + '"><span>' + esc(o.textContent) + '</span>' + (val ? PIPA : '') + '</div>';
