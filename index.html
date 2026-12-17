@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Bolti dokumentumtár</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%237a3a0e%22/%3E%3Cpath d=%22M6 7h5l2 2h5v8H6z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<script>(function(){var V="1797495813154";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){var V="1797496117659";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <!-- modern, kéttónusú ikonok (2026.11.26., felhasználó: „az ikonok, piktogramok legyenek modernebbek”) – lásd lent: ikonCsere -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css">
@@ -742,6 +742,14 @@
   .fmjog i { font-size: 20px; color: var(--barna); flex: none; margin-top: 1px; }
   .fmjog b { display: block; font-size: 15px; }
   .fmjog small { display: block; color: var(--sugo); font-size: 13px; margin-top: 2px; }
+  /* bővebb leírás a jogosultságkártyákon (2026.12.17.) */
+  .fmjogok { grid-template-columns: 1fr; }
+  .fmjog > span { flex: 1; min-width: 0; }
+  .fmjogr { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.45; color: var(--kakao); }
+  .fmjogr li { margin: 2px 0; }
+  .fmjogr li:last-child { color: var(--sugo); font-style: italic; list-style: none; margin-left: -18px; margin-top: 4px; }
+  .fmjogmeg { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: 13.5px; color: var(--sugo); }
+  .fmjogmeg i { color: var(--barna); font-size: 17px; margin-top: 1px; }
   .fmal { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
   .fmal[hidden] { display: none; }
   .fmal .fmsugo { margin: 0 0 10px; font-size: 13.5px; color: var(--sugo); }
@@ -1933,11 +1941,24 @@
   // (2026.12.17., felhasználó: „Tudjak nevet hozzáadni, e-mailre csak küldjön egy meghívó üzenetet … Tudjam beállítani mihez legyen
   // jogosultsága … generálj mindig egy automata jelszót, de nagyon egyszerűt … ha létrehozom, akkor automatikusan menjen ki a meghívó”;
   // „Ez rögzített felső sor legyen … Alatta … összecsukható … amikbe ha bele kattintok, akkor minden beállítást tudok intézni”)
+  // [kód, cím, rövid leírás, ikon, részletek] – a részletek a szerver tényleges szűrését írják le
   const JOGOK = [
-    ['mind', 'Teljes hozzáférés', 'minden bolt minden dokumentuma', 'ti-world'],
-    ['konyvelo', 'Könyvelő', 'kiválasztott kategóriák, eszközös megnevezés', 'ti-calculator'],
-    ['tv_mind', 'Területi vezető – minden bolt', 'az újonnan felvett boltokat is látja', 'ti-map-pins'],
-    ['tv_kij', 'Területi vezető – kijelölt boltok', 'csak a kiválasztott boltok', 'ti-map-pin'],
+    ['mind', 'Teljes hozzáférés', 'minden bolt minden dokumentuma', 'ti-world', [
+      'Minden működő és megszűnt bolt, minden kategória: HACCP, ivóvíz, munkavédelem, villamos, mérleg, pénztárgép, tűzoltó, rágcsálóirtás, bankterminál, blokknyomtató.',
+      'Összesített nyilvántartás, boltoldalak, megtekintés és letöltés, az eredeti megnevezésekkel.',
+      'Kinek: vezetőség, minőségügy.']],
+    ['konyvelo', 'Könyvelő', 'kiválasztott kategóriák, minden boltban', 'ti-calculator', [
+      'Minden boltot lát, de csak a lent kipipált kategóriákat. A többi kategória sorai, kártyái és dokumentumai nála nem jelennek meg, és nem is tölthetők le.',
+      'Az eszközös megnevezéssel rövid nevek látszanak, pl. „Mérleg hitelesítés” helyett „Mérleg”.',
+      'Kinek: könyvelés (pl. pénztárgép, mérleg, bankterminál).']],
+    ['tv_mind', 'Területi vezető – minden bolt', 'minden bolt, az újonnan felvettek is', 'ti-map-pins', [
+      'Minden bolt minden kategóriáját látja. Az új boltok automatikusan megjelennek nála.',
+      'Most ugyanazt látja, mint a teljes hozzáférésnél, de területi vezetőként szerepel. Később egy kattintással kijelölt boltokra szűkíthető.',
+      'Kinek: az összes boltért felelős területi vezető.']],
+    ['tv_kij', 'Területi vezető – kijelölt boltok', 'csak a kiválasztott boltok', 'ti-map-pin', [
+      'Csak a lent kiválasztott boltokat látja: az összesítőben, a boltlistában, a boltoldalakon és a letöltésnél is.',
+      'Ezekben a boltokban minden kategóriát lát, a céges szerződésekkel együtt. Egy új bolt csak akkor jelenik meg nála, ha hozzáadod.',
+      'Kinek: régióvezető (pl. csak a győri és a soproni boltok).']],
   ];
   const jogKod = (x) => x.poz === 'konyvelo' ? 'konyvelo' : x.poz === 'teruleti' ? (Array.isArray(x.boltok) ? 'tv_kij' : 'tv_mind') : 'mind';
   const JELSZO_SZAVAK = ['Kifli', 'Zsemle', 'Kalacs', 'Perec', 'Bukta', 'Pogacsa', 'Kenyer', 'Kakaos', 'Turos', 'Lepeny', 'Rozs', 'Brios', 'Fanki', 'Retes', 'Lekvar', 'Szezam', 'Teljes', 'Vajas'];
@@ -2006,7 +2027,9 @@
           '<input type="email" data-f="email" autocomplete="off" placeholder="pl. nev@lipotipekseg.hu" value="' + esc(x.email || '') + '"></label>' +
         '<div class="fmb-cim">Jogosultság – mit lásson?</div>' +
         '<div class="fmjogok">' + JOGOK.map((j) => '<label class="fmjog"><input type="radio" name="jog' + id + '" value="' + j[0] + '"' + (jk === j[0] ? ' checked' : '') + '>' +
-          '<i class="ti ' + j[3] + '" aria-hidden="true"></i><span><b>' + esc(j[1]) + '</b><small>' + esc(j[2]) + '</small></span></label>').join('') + '</div>' +
+          '<i class="ti ' + j[3] + '" aria-hidden="true"></i><span><b>' + esc(j[1]) + '</b><small>' + esc(j[2]) + '</small>' +
+          '<ul class="fmjogr">' + j[4].map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul></span></label>').join('') + '</div>' +
+        '<p class="fmjogmeg"><i class="ti ti-shield-check" aria-hidden="true"></i>Az <b>adminisztrátori jog</b> ettől független: bármelyik jogosultság mellé megadható, és ő is kezelheti a felhasználókat.</p>' +
         '<div class="fmal" data-al="konyvelo" hidden><p class="fmsugo">A ki nem pipált kategóriák sorai, kártyái és dokumentumai nála nem jelennek meg.</p>' +
           '<div class="fmkatok">' + k.katok.map((n) => pipa(n, rejt.indexOf(n) < 0, 'kat')).join('') + '</div>' +
           '<label class="fmeszk"><input type="checkbox" data-f="eszk"' + (x.eszkoznev || uj ? ' checked' : '') + '><span>Eszközös megnevezés<small>' +
