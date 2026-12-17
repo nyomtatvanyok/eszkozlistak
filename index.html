@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Bolti dokumentumtár</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%237a3a0e%22/%3E%3Cpath d=%22M6 7h5l2 2h5v8H6z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<script>(function(){var V="1797496117659";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){var V="1797496666064";try{var u=new URL(location.href);if(u.searchParams.get("_v")===V){u.searchParams.delete("_v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(!j||!j.v||j.v===V)return;var w=new URL(location.href);if(w.searchParams.get("_v")===j.v)return;w.searchParams.set("_v",j.v);location.replace(w.toString());}).catch(function(){});}catch(e){}})();</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <!-- modern, kéttónusú ikonok (2026.11.26., felhasználó: „az ikonok, piktogramok legyenek modernebbek”) – lásd lent: ikonCsere -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css">
@@ -1806,14 +1806,16 @@
   function belepesMentes(x, marad) {
     belepesTorol(); window.__belepo = x;
     try { (marad ? localStorage : sessionStorage).setItem(BELEPES_KULCS, JSON.stringify(x)); } catch (e) { /* csak erre a megnyitásra */ }
-    try { localStorage.setItem(UTOLSO_FELH, x.felh); } catch (e) { /* nem fontos */ }
+    try { localStorage.setItem(UTOLSO_FELH, x.nev || x.felh); } catch (e) { /* nem fontos */ }
   }
   /** A fejlécben: ki van belépve, adminisztrátornál a Felhasználók gomb, és a Kijelentkezés. */
   function fiokMutat() {
     const b = belepAdat(), f = $('fiok');
     if (!f) return;
     f.hidden = !b;
-    if (b) $('fiokNev').textContent = b.felh;
+    if (b) $('fiokNev').textContent = b.nev || b.felh; // megjelenő név (2026.12.17.)
+    // a korábbi belépőben még nincs név: egyszer lekéri, és a belépőhöz menti
+    if (b && !b.nev && !window.__nevKeres) { window.__nevKeres = true; profilHivas('adatok').then((x) => { const bb = belepAdat(); if (!bb || !x || !x.nev) return; bb.nev = x.nev; let marad = false; try { marad = !!localStorage.getItem(BELEPES_KULCS); } catch (e) { /* nincs */ } belepesMentes(bb, marad); $('fiokNev').textContent = x.nev; }).catch(() => { /* nem fontos */ }); }
     if ($('fiokAdmin')) $('fiokAdmin').hidden = !(b && b.admin);
   }
   function kijelentkezes() { belepesTorol(); location.reload(); }
@@ -2022,7 +2024,9 @@
       const pipa = (n, be, nev) => '<label><input type="checkbox" name="' + nev + '" value="' + esc(n) + '"' + (be ? ' checked' : '') + '><span>' + esc(n) + '</span></label>';
       const adminTiltva = !uj && (x.tulaj || (x.en && x.admin));
       return '<form class="fmbeall" novalidate>' +
-        (uj ? '<label class="fmb-mezo">Név<small>ez jelenik meg a belépési listában és a meghívóban</small><input type="text" data-f="nev" maxlength="60" autocomplete="off" placeholder="pl. Németh Norbert"></label>' : '') +
+        (uj ? '<label class="fmb-mezo">Név<small>ez jelenik meg a belépési listában és a meghívóban</small><input type="text" data-f="nev" maxlength="60" autocomplete="off" placeholder="pl. Németh Norbert"></label>'
+          : '<label class="fmb-mezo">Név<small>ez jelenik meg a belépési listában, a fejlécben és a meghívóban' + (x.kijelzett || /@/.test(x.nev) ? ' – belépési azonosító: ' + esc(x.nev) : '') + '</small>' +
+            '<input type="text" data-f="kijelzett" maxlength="60" autocomplete="off" value="' + esc(x.kijelzett || x.nev) + '"></label>') +
         '<label class="fmb-mezo">E-mail cím<small>' + (uj ? 'ide megy a meghívó a belépési adatokkal' : 'a meghívó és az új jelszó ide megy') + '</small>' +
           '<input type="email" data-f="email" autocomplete="off" placeholder="pl. nev@lipotipekseg.hu" value="' + esc(x.email || '') + '"></label>' +
         '<div class="fmb-cim">Jogosultság – mit lásson?</div>' +
@@ -2084,7 +2088,10 @@
         const email = fo.querySelector('[data-f=email]').value.trim(), j = jog(), jelszo = jsz.value.trim();
         const kuld = uj || !!(fo.querySelector('[data-f=kuld]') || {}).checked;
         if (uj && !nev) { fu('Add meg az új felhasználó nevét.', true); nevI.focus(); return; }
-        if (uj && lista.some((y) => y.nev.toLowerCase() === nev.toLowerCase())) { fu('Már van ilyen nevű felhasználó.', true); nevI.focus(); return; }
+        if (uj && lista.some((y) => y.nev.toLowerCase() === nev.toLowerCase() || (y.kijelzett || '').toLowerCase() === nev.toLowerCase())) { fu('Már van ilyen nevű felhasználó.', true); nevI.focus(); return; }
+        const kjI = fo.querySelector('[data-f=kijelzett]'), kijelzett = kjI ? kjI.value.replace(/\s+/g, ' ').trim() : null;
+        if (kjI && !kijelzett) { fu('Add meg a nevet.', true); kjI.focus(); return; }
+        if (kjI && lista.some((y) => y.nev !== x.nev && (y.nev.toLowerCase() === kijelzett.toLowerCase() || (y.kijelzett || '').toLowerCase() === kijelzett.toLowerCase()))) { fu('Ez a név már foglalt.', true); kjI.focus(); return; }
         if (kuld && !email) { fu(uj ? 'Add meg az e-mail címet – ide megy a meghívó.' : 'A meghívóhoz add meg az e-mail címet.', true); fo.querySelector('[data-f=email]').focus(); return; }
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { fu('Az e-mail cím formátuma nem jó.', true); fo.querySelector('[data-f=email]').focus(); return; }
         if (!j) { fu('Válaszd ki a jogosultságot.', true); return; }
@@ -2094,7 +2101,7 @@
         if (j === 'tv_kij' && !boltok.length) { fu('Válassz legalább egy boltot, vagy a „Területi vezető – minden bolt” jogosultságot.', true); return; }
         if ((uj || jelszo) && jelszo.length < 6) { fu('A jelszó legalább 6 karakter legyen.', true); jsz.focus(); return; }
         const eszk = fo.querySelector('[data-f=eszk]');
-        const adat = { nev: nev, email: email, jelszo: jelszo, kuld: kuld, admin: fo.querySelector('[data-f=admin]').checked,
+        const adat = { nev: nev, email: email, jelszo: jelszo, kuld: kuld, admin: fo.querySelector('[data-f=admin]').checked, kijelzett: kjI ? kijelzett : undefined,
           lat: { poz: j === 'konyvelo' ? 'konyvelo' : j === 'mind' ? '' : 'teruleti', rejtett: rejtett, eszkoznev: j === 'konyvelo' ? eszk.checked : !!x.eszkoznev, boltok: boltok } };
         fut(fo.querySelector('button[type=submit]'), uj ? 'Felvétel, meghívó küldése…' : (kuld ? 'Mentés, meghívó küldése…' : 'Mentés…'), async () => {
           try { await mentes(adat, fu); } catch (err) { fu(esc(err && err.message ? err.message : String(err)), true); }
@@ -2118,7 +2125,7 @@
       }
       torlesKerdes = '';
       fut(gomb, 'Törlés…', async () => {
-        try { lista = await adminHivas('torles', { nev: x.nev }); nyitott = null; rajzol(); uzen('Törölve: ' + x.nev + '. Már nem léphet be, és a belépési listából is eltűnt.'); }
+        try { lista = await adminHivas('torles', { nev: x.nev }); nyitott = null; rajzol(); uzen('Törölve: ' + (x.kijelzett || x.nev) + '. Már nem léphet be, és a belépési listából is eltűnt.'); }
         catch (err) { fu(esc(err && err.message ? err.message : String(err)), true); }
       });
     };
@@ -2129,13 +2136,13 @@
       '<div class="fmreszlet"' + (nyitva ? '' : ' hidden') + ' data-r="' + i + '">' + (nyitva ? '<div class="fmtolt"><span class="spin"></span> Beállítások betöltése…</div>' : '') + '</div></div>';
     const rajzol = () => {
       window.__fLista = lista;
-      try { localStorage.setItem(LISTA_KULCS, JSON.stringify(lista.map((x) => x.nev))); } catch (e) { /* nem fontos */ }
+      try { localStorage.setItem(LISTA_KULCS, JSON.stringify(lista.map((x) => x.kijelzett || x.nev))); } catch (e) { /* nem fontos */ }
       $('fmDb').textContent = lista.length;
       $('fmUjLista').innerHTML = elemHtml('+', '<span class="fmavatar"><i class="ti ti-user-plus" aria-hidden="true"></i></span><span class="fmnevb"><b>Új felhasználó felvétele</b>' +
         '<span class="fmemail">név, e-mail, jogosultság – a meghívó automatikusan kimegy</span></span>', nyitott === '+', -1);
       $('fmLista').innerHTML = lista.map((x, i) => elemHtml(x.nev,
-        '<span class="fmavatar">' + esc(monogram(x.nev)) + '</span><span class="fmnevb"><b>' + esc(x.nev) + '</b>' +
-          '<span class="fmemail' + (x.email ? '' : ' fmures') + '">' + (x.email ? esc(x.email) : 'nincs megadva e-mail cím') + '</span>' +
+        '<span class="fmavatar">' + esc(monogram(x.kijelzett || x.nev)) + '</span><span class="fmnevb"><b>' + esc(x.kijelzett || x.nev) + '</b>' +
+          '<span class="fmemail' + (x.email || x.kijelzett ? '' : ' fmures') + '">' + (x.email ? esc(x.email) : x.kijelzett ? 'belépési azonosító: ' + esc(x.nev) : 'nincs megadva e-mail cím') + '</span>' +
           '<span class="fmjelek">' + (x.admin ? '<span class="fmjel admin"><i class="ti ti-shield-check" aria-hidden="true"></i>Adminisztrátor</span>' : '') +
             (x.tulaj ? '<span class="fmjel tulaj"><i class="ti ti-lock" aria-hidden="true"></i>Tulajdonos – védett fiók</span>' : '') +
             (x.en ? '<span class="fmjel en">Te</span>' : '') + pozJelveny(x) + '</span></span>', nyitott === x.nev, i)).join('');
@@ -2157,7 +2164,9 @@
         const v = await adminHivas(uj ? 'felvetel' : 'beallitas', adat);
         lista = v.lista;
         if (!uj && x.en && adat.jelszo) { belepesLejart('A jelszavad megváltozott – lépj be az új jelszóval.'); bezar(); return; }
-        const kesz = (uj ? 'Felvéve: <b>' + esc(adat.nev) + '</b> – mostantól megjelenik a belépési listában.' : 'Elmentve: <b>' + esc(x.nev) + '</b>.') + levelSzoveg(adat.nev, v);
+        const kn = adat.kijelzett || adat.nev;
+        if (!uj && x.en && kn !== (belepAdat() || {}).nev) { const bb = belepAdat(); if (bb) { bb.nev = kn; let marad = false; try { marad = !!localStorage.getItem(BELEPES_KULCS); } catch (er) { /* nincs */ } belepesMentes(bb, marad); fiokMutat(); } }
+        const kesz = (uj ? 'Felvéve: <b>' + esc(kn) + '</b> – mostantól megjelenik a belépési listában.' : 'Elmentve: <b>' + esc(kn) + '</b>.') + levelSzoveg(kn, v);
         nyitott = uj ? null : x.nev;
         rajzol();
         const hol = uj ? null : document.querySelector('#fmodal .fmelem.nyitva [data-u]');
@@ -2192,7 +2201,7 @@
         '<div class="fmcimek"><h2 id="fmCim">Profilom</h2><p>A belépési adataid és a jelszavad módosítása.</p></div>' +
         '<button type="button" class="fmzar" id="fmZar" aria-label="Bezárás" title="Bezárás"><i class="ti ti-x" aria-hidden="true"></i></button></div>' +
       '<div class="fmtorzs">' +
-        '<dl class="fmadat"><dt>Felhasználó</dt><dd>' + esc(b.felh) + '</dd><dt>E-mail cím</dt><dd id="pfEmail">…</dd><dt>Jogosultság</dt><dd id="pfJog">…</dd></dl>' +
+        '<dl class="fmadat"><dt>Név</dt><dd id="pfNev">' + esc(b.nev || b.felh) + '</dd><dt>E-mail cím</dt><dd id="pfEmail">…</dd><dt>Jogosultság</dt><dd id="pfJog">…</dd></dl>' +
         '<form id="pfForm" novalidate><h3><i class="ti ti-key" aria-hidden="true"></i>Jelszó módosítása</h3>' +
           '<label class="fmb-mezo">Jelenlegi jelszó<span class="fmjsz"><input class="fmjszi" type="password" id="pfRegi" autocomplete="current-password">' +
             '<button type="button" class="fmmutat" data-cel="pfRegi" aria-label="Jelszó megjelenítése"><i class="ti ti-eye" aria-hidden="true"></i></button></span></label>' +
@@ -2214,7 +2223,7 @@
     $('pfGen').onclick = () => { const i = $('pfUj'); i.value = egyszeruJelszo(); i.type = 'text'; i.focus(); i.select(); };
     profilHivas('adatok').then((a) => {
       if (!m.isConnected) return;
-      $('pfEmail').textContent = a.email || 'nincs megadva'; $('pfJog').textContent = a.jog || '';
+      $('pfEmail').textContent = a.email || 'nincs megadva'; $('pfJog').textContent = a.jog || ''; if (a.nev) $('pfNev').textContent = a.nev;
     }).catch((err) => { if (m.isConnected) { $('pfEmail').textContent = '–'; $('pfJog').textContent = '–'; fu(esc(err.message || err), true); } });
     $('pfForm').onsubmit = async (e) => {
       e.preventDefault(); fu('');
